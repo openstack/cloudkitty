@@ -15,9 +15,12 @@
 #
 from oslo_config import cfg
 from oslo_db import options as db_options
+from oslo_middleware import tracing
 
 
 # oslo.db defaults
 db_options.set_defaults(
     cfg.CONF,
     connection='sqlite:////var/lib/cloudkitty/cloudkitty.sqlite')
+
+tracing.set_defaults(service_name='cloudkitty-api')
