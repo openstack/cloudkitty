@@ -1,0 +1,7 @@
+---
+fixes:
+  - |
+    A hashmap mapping created without a ``start`` could be stored with a
+    start up to one second in the future on MySQL, because fractional seconds
+    were rounded up. An update made in that second returned success but did
+    not change ``value``. The default start is now truncated to whole seconds.
