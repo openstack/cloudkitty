@@ -112,12 +112,29 @@
     parent: base-cloudkitty-v2-api-tempest-job
     description: |
       Job testing cloudkitty installation on devstack with python 3, InfluxDB
-      v1 and the InfluxDB v2 storage driver and running tempest tests
+      v1 and the InfluxDB v2 storage driver and running tempest tests.
+      The job also deploys Jaeger with devstack-plugin-jaeger, enables the
+      oslo.middleware OpenTelemetry tracing middleware for cloudkitty-api
+      during the whole run and verifies afterwards that its traces were
+      stored in Jaeger.
+    required-projects:
+      - openstack/devstack-plugin-jaeger
+    roles:
+      - zuul: openstack/devstack-plugin-jaeger
+    post-run: playbooks/verify-tracing.yaml
     vars:
+      devstack_plugins:
+        devstack-plugin-jaeger: https://opendev.org/openstack/devstack-plugin-jaeger
+      devstack_services:
+        jaeger: true
       devstack_localrc:
         CLOUDKITTY_STORAGE_BACKEND: influxdb
         CLOUDKITTY_STORAGE_VERSION: 2
         CLOUDKITTY_INFLUX_VERSION: 1
+        # Use the "token|conf_file|service_name" form of OSLO_TRACING_SERVICES
+        # as cloudkitty is not one of the services the plugin knows about.
+        # The value is quoted as it is written verbatim into localrc.
+        OSLO_TRACING_SERVICES: '"cloudkitty-api|/etc/cloudkitty/cloudkitty.conf|cloudkitty-api"'
 
 - job:
     name: cloudkitty-tempest-full-v2-storage-influxdb-v2
