@@ -116,6 +116,10 @@ Section ``storage_opensearch``:
 Loki (v2)
 -------------------
 
+CloudKitty supports Loki 3.0 or later with structured metadata allowed for
+the tenant (``allow_structured_metadata: true``) and the TSDB index with
+schema v13 for the period being written.
+
 Section ``storage_loki``:
 
 * ``url``: Defaults to ``http://localhost:3100/loki/api/v1``. Loki host, along
@@ -157,4 +161,6 @@ Section ``storage_loki``:
    for the following fields: ``type``, ``user``, ``unit``, and ``flavor_name``.
    This is done regardless of the ``use_structured_metadata`` setting.
    The setting only controls whether queries leverage this metadata for
-   faster filtering.
+   faster filtering. Loki must accept structured metadata; otherwise it
+   rejects the push, processing of that scope fails and is retried on the
+   next cycle until Loki accepts structured metadata.

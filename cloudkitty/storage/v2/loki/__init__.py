@@ -95,7 +95,8 @@ loki_storage_opts = [
              'after all data without structured metadata has expired (based '
              'on your retention policy). Requires Loki 3.0+. When disabled, '
              'queries use JSON parsing which works with both old and new '
-             'data.',
+             'data. This option only affects queries; structured metadata '
+             'is always written.',
         default=False)
 ]
 
