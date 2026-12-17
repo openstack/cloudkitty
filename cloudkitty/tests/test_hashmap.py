@@ -22,6 +22,7 @@ from oslo_utils import uuidutils
 from cloudkitty import dataframe
 from cloudkitty.rating import hash
 from cloudkitty.rating.hash.db import api
+from cloudkitty.rating.hash.db.sqlalchemy import api as hash_sqla_api
 from cloudkitty import tests
 
 
@@ -351,6 +352,24 @@ class HashMapRatingTest(tests.TestCase):
             field_id=field_db.field_id)
         mappings = self._db_api.list_mappings(field_uuid=field_db.field_id)
         self.assertEqual([mapping_db.mapping_id], mappings)
+
+    def test_create_mapping_default_start_has_no_microseconds(self):
+        service_db = self._db_api.create_service('compute')
+        field_db = self._db_api.create_field(service_db.service_id,
+                                             'flavor')
+        expected = datetime.datetime(2030, 1, 1, 12, 0, 0)
+        with mock.patch.object(hash_sqla_api, 'datetime') as dt:
+            dt.datetime.now.return_value = datetime.datetime(
+                2030, 1, 1, 12, 0, 0, 600000)
+            mapping_db = self._db_api.create_mapping(
+                name=uuidutils.generate_uuid(False),
+                created_by='1',
+                value='m1.tiny',
+                cost='1.337',
+                map_type='flat',
+                field_id=field_db.field_id)
+        self.assertEqual(expected, mapping_db.start)
+        self.assertEqual(expected, mapping_db.created_at)
 
     def test_get_mapping(self):
         service_db = self._db_api.create_service('compute')

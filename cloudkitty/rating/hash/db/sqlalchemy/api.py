@@ -316,7 +316,7 @@ class HashMap(api.HashMap):
                 'You must specify a value'
                 ' for a field mapping.')
 
-        created_at = datetime.datetime.now()
+        created_at = datetime.datetime.now().replace(microsecond=0)
         if not start:
             start = created_at
 
